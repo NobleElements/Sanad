@@ -9,6 +9,7 @@ import CachedImage from '../components/CachedImage';
 import { format } from 'date-fns';
 
 import { timeAgo, parseUTCDate } from '../utils/dateUtils';
+import { sanitizeDecimalInput } from '../utils/numberUtils';
 import CategorySelector from '../components/CategorySelector';
 import usePageTitle from '../hooks/usePageTitle';
 import useTaskStore from '../store/useTaskStore';
@@ -143,12 +144,15 @@ export default function Dashboard() {
     setIsSubmitting(false);
   };
 
+  const parsedSpendAmount = parseFloat(spendAmount);
+  const isSpendAmountValid = !isNaN(parsedSpendAmount) && parsedSpendAmount > 0;
+
   const handleLogSpend = async (e) => {
     e.preventDefault();
-    if (!spendAmount || !spendCategoryId) return;
+    if (!isSpendAmountValid || !spendCategoryId) return;
 
     setIsLoggingSpend(true);
-    const success = await addTransaction(parseFloat(spendAmount), spendCategoryId, spendDesc);
+    const success = await addTransaction(parsedSpendAmount, spendCategoryId, spendDesc);
     if (success) {
       setSpendAmount('');
       setSpendDesc('');
@@ -443,7 +447,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={handleLogSpend}
-                  disabled={isLoggingSpend || !spendCategoryId || !spendAmount}
+                  disabled={isLoggingSpend || !spendCategoryId || !isSpendAmountValid}
                   className="sm:hidden px-4 py-1.5 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
                 >
                   {isLoggingSpend ? 'Logging...' : 'Save'}
@@ -467,12 +471,11 @@ export default function Dashboard() {
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-sm">{defaultCurrency.symbol}</span>
                     <input
-                      type="number"
-                      step="0.01"
-                      min="0.01"
+                      type="text"
+                      inputMode="decimal"
                       placeholder="0.00"
                       value={spendAmount}
-                      onChange={(e) => setSpendAmount(e.target.value)}
+                      onChange={(e) => setSpendAmount(sanitizeDecimalInput(e.target.value))}
                       className="w-full border border-slate-300 dark:border-slate-600 rounded-lg p-2.5 pl-7 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none dark:bg-slate-700 dark:text-slate-100"
                       required
                       disabled={isLoggingSpend}
@@ -501,7 +504,7 @@ export default function Dashboard() {
                 </div>
                 <button
                   type="submit"
-                  disabled={isLoggingSpend || !spendCategoryId || !spendAmount}
+                  disabled={isLoggingSpend || !spendCategoryId || !isSpendAmountValid}
                   className="hidden sm:block w-full bg-emerald-600 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-emerald-700 transition disabled:opacity-50 disabled:cursor-not-allowed mt-1"
                 >
                   {isLoggingSpend ? 'Logging...' : 'Log Expense'}

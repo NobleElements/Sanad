@@ -3,6 +3,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { useSearchParams } from 'react-router-dom';
 import { Trash2 } from 'lucide-react';
 import { timeAgo, getLocalDateStr, getDateToLog } from '../utils/dateUtils';
+import { sanitizeDecimalInput } from '../utils/numberUtils';
 import AssetsTab from './AssetsTab';
 import useFinanceStore from '../store/useFinanceStore';
 import useConfirmStore from '../store/useConfirmStore';
@@ -169,13 +170,16 @@ export default function FinanceDashboard() {
   const [editingMonthlyBudget, setEditingMonthlyBudget] = useState(false);
   const [monthlyBudgetValue, setMonthlyBudgetValue] = useState('');
 
+  const parsedAmount = parseFloat(amount);
+  const isAmountValid = !isNaN(parsedAmount) && parsedAmount > 0;
+
   const handleLog = async (e) => {
     e.preventDefault();
-    if (isLogging || isOffline) return;
+    if (isLogging || isOffline || !isAmountValid) return;
     setIsLogging(true);
     try {
       const dateToLog = getDateToLog(logDate);
-      const success = await addTransaction(parseFloat(amount), categoryId, desc, 'Expense', dateToLog);
+      const success = await addTransaction(parsedAmount, categoryId, desc, 'Expense', dateToLog);
       if (success) {
         setCategoryId('');
         setAmount(''); 
@@ -552,7 +556,7 @@ export default function FinanceDashboard() {
                 <div>
                   <h2 className="text-xl font-bold mb-4 text-slate-800 dark:text-slate-200">Quick Log</h2>
                   <form onSubmit={handleLog} className="flex flex-col gap-4">
-                    <input type="number" placeholder="Amount" value={amount} onChange={e=>setAmount(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded p-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" required />
+                    <input type="text" inputMode="decimal" placeholder="Amount" value={amount} onChange={e=>setAmount(sanitizeDecimalInput(e.target.value))} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded p-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" required />
                     <input type="date" value={logDate} onChange={e=>setLogDate(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded p-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" required />
                     <div className="relative">
                       <CategorySelector 
@@ -564,7 +568,7 @@ export default function FinanceDashboard() {
                     <input type="text" placeholder="Description" value={desc} onChange={e=>setDesc(e.target.value)} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded p-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     <button
                       type="submit"
-                      disabled={isOffline || isLogging || !categoryId}
+                      disabled={isOffline || isLogging || !categoryId || !isAmountValid}
                       title={isOffline ? "Not available offline" : undefined}
                       className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
