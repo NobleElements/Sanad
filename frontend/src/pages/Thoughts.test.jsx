@@ -227,54 +227,55 @@ describe('Thoughts Page Component', () => {
     expect(screen.getByRole('button', { name: /See more/i })).toBeInTheDocument();
   });
 
-  it('uses a left-to-right CSS grid layout in grid view instead of CSS multi-column layout', () => {
+  it('distributes cards left-to-right into masonry columns without row gaps', () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1440 });
+
     const pinnedThought = {
       id: 'pinned-1',
       content: 'Pinned first',
       isPinned: true,
       createdAt: new Date(2026, 11, 10, 12, 0).toISOString()
     };
-    const t1 = {
-      id: 'other-1',
-      content: 'Card 1',
-      createdAt: new Date(2026, 11, 10, 11, 0).toISOString()
-    };
-    const t2 = {
-      id: 'other-2',
-      content: 'Card 2',
-      createdAt: new Date(2026, 11, 10, 10, 0).toISOString()
-    };
-    const t3 = {
-      id: 'other-3',
-      content: 'Card 3',
-      createdAt: new Date(2026, 11, 10, 9, 0).toISOString()
-    };
+    const others = [1, 2, 3, 4, 5, 6].map((n) => ({
+      id: `other-${n}`,
+      content: `Card ${n}`,
+      createdAt: new Date(2026, 11, 10, 12 - n, 0).toISOString()
+    }));
 
     useThoughtsStore.setState({
-      thoughts: [pinnedThought, t1, t2, t3],
+      thoughts: [pinnedThought, ...others],
       viewMode: 'grid',
       isLoaded: true
     });
 
-    render(
-      <MemoryRouter>
-        <Thoughts />
-      </MemoryRouter>
-    );
+    try {
+      render(
+        <MemoryRouter>
+          <Thoughts />
+        </MemoryRouter>
+      );
 
-    const pinnedGrid = screen.getByTestId('pinned-thoughts-grid');
-    const otherGrid = screen.getByTestId('other-thoughts-grid');
+      const pinnedGrid = screen.getByTestId('pinned-thoughts-grid');
+      const otherGrid = screen.getByTestId('other-thoughts-grid');
 
-    expect(pinnedGrid.className).toContain('grid');
-    expect(pinnedGrid.className).toContain('grid-cols-1');
-    expect(pinnedGrid.className).not.toContain('columns-');
+      expect(pinnedGrid.className).not.toContain('columns-');
+      expect(otherGrid.className).not.toContain('columns-');
+      expect(otherGrid.children).toHaveLength(4);
 
-    expect(otherGrid.className).toContain('grid');
-    expect(otherGrid.className).toContain('grid-cols-1');
-    expect(otherGrid.className).not.toContain('columns-');
+      const col0Ids = Array.from(screen.getByTestId('other-thoughts-grid-col-0').querySelectorAll('[id^="thought-"]')).map((el) => el.id);
+      const col1Ids = Array.from(screen.getByTestId('other-thoughts-grid-col-1').querySelectorAll('[id^="thought-"]')).map((el) => el.id);
+      const col2Ids = Array.from(screen.getByTestId('other-thoughts-grid-col-2').querySelectorAll('[id^="thought-"]')).map((el) => el.id);
+      const col3Ids = Array.from(screen.getByTestId('other-thoughts-grid-col-3').querySelectorAll('[id^="thought-"]')).map((el) => el.id);
 
-    const renderedIds = Array.from(otherGrid.children).map((el) => el.id);
-    expect(renderedIds).toEqual(['thought-other-1', 'thought-other-2', 'thought-other-3']);
+      // Left-to-right round-robin across 4 masonry columns
+      expect(col0Ids).toEqual(['thought-other-1', 'thought-other-5']);
+      expect(col1Ids).toEqual(['thought-other-2', 'thought-other-6']);
+      expect(col2Ids).toEqual(['thought-other-3']);
+      expect(col3Ids).toEqual(['thought-other-4']);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: originalWidth });
+    }
   });
 
   it('formats thought card dates as DD/MM/YYYY', () => {

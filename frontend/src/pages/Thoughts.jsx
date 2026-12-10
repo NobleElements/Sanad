@@ -25,6 +25,7 @@ import usePageTitle from '../hooks/usePageTitle';
 import { getKeepColorStyle, KEEP_COLORS } from '../utils/thoughtUtils';
 import PromptModal from '../components/common/PromptModal';
 import ThoughtCard from '../components/Thoughts/ThoughtCard';
+import MasonryGrid from '../components/Thoughts/MasonryGrid';
 import CompactThoughtRow from '../components/Thoughts/CompactThoughtRow';
 import CollectionTabBar from '../components/Thoughts/CollectionTabBar';
 import DeleteCollectionModal from '../components/Thoughts/DeleteCollectionModal';
@@ -639,7 +640,7 @@ export default function Thoughts() {
           </div>
         ) : (
           <div>
-            {/* 1. GRID VIEW (Left-to-Right Card Grid) */}
+            {/* 1. GRID VIEW (Left-to-Right Masonry) */}
             {viewMode === 'grid' && (
               <div className="space-y-8">
                 {/* Pinned Section */}
@@ -648,13 +649,12 @@ export default function Thoughts() {
                     <div className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-1">
                       Pinned ({pinnedThoughts.length})
                     </div>
-                    <div
-                      data-testid="pinned-thoughts-grid"
-                      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start"
-                    >
-                      {pinnedThoughts.map((thought) => (
+                    <MasonryGrid
+                      testId="pinned-thoughts-grid"
+                      items={pinnedThoughts}
+                      getKey={(thought) => thought.id}
+                      renderItem={(thought) => (
                         <ThoughtCard
-                          key={thought.id}
                           thought={thought}
                           collections={collections}
                           isHighlighted={highlightedThoughtId === thought.id}
@@ -672,8 +672,8 @@ export default function Thoughts() {
                           onMoveToCollection={handleMoveThought}
                           onCreateNewCollection={() => setIsCreateColModalOpen(true)}
                         />
-                      ))}
-                    </div>
+                      )}
+                    />
                   </div>
                 )}
 
@@ -684,13 +684,12 @@ export default function Thoughts() {
                       Others
                     </div>
                   )}
-                  <div
-                    data-testid="other-thoughts-grid"
-                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start"
-                  >
-                    {otherThoughts.map((thought) => (
+                  <MasonryGrid
+                    testId="other-thoughts-grid"
+                    items={otherThoughts}
+                    getKey={(thought) => thought.id}
+                    renderItem={(thought) => (
                       <ThoughtCard
-                        key={thought.id}
                         thought={thought}
                         collections={collections}
                         isHighlighted={highlightedThoughtId === thought.id}
@@ -708,8 +707,8 @@ export default function Thoughts() {
                         onMoveToCollection={handleMoveThought}
                         onCreateNewCollection={() => setIsCreateColModalOpen(true)}
                       />
-                    ))}
-                  </div>
+                    )}
+                  />
                 </div>
               </div>
             )}
