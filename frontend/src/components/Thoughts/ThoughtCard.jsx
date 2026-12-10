@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Clock, Pin, Palette, ChevronDown } from 'lucide-react';
-import { parseUTCDate, timeAgo } from '../../utils/dateUtils';
+import { formatDateDDMMYYYY, formatTimeOfDay, timeAgo } from '../../utils/dateUtils';
 import { linkify } from '../../utils/textUtils';
 import { getKeepColorStyle } from '../../utils/thoughtUtils';
 import MoveCollectionMenu from './MoveCollectionMenu';
@@ -56,7 +56,9 @@ export default function ThoughtCard({
   const cardContent = (
     <div
       id={`thought-${thought.id}`}
-      className={`group relative z-10 p-4 rounded-xl border transition-all duration-200 dark:text-slate-100 flex flex-col ${
+      className={`group relative min-w-0 ${
+        isMoveOpen || isColorOpen ? 'z-30' : 'z-10'
+      } p-4 rounded-xl border transition-all duration-200 dark:text-slate-100 flex flex-col ${
         colorStyle.bg
       } ${
         isHighlighted
@@ -77,7 +79,7 @@ export default function ThoughtCard({
           )}
           <span
             className="flex items-center gap-1 truncate text-xs"
-            title={parseUTCDate(thought.createdAt).toLocaleString()}
+            title={`${formatDateDDMMYYYY(thought.createdAt)}, ${formatTimeOfDay(thought.createdAt)}`}
           >
             <Clock className="w-3 h-3 text-slate-400 shrink-0" />
             <span className="truncate">{timeAgo(thought.createdAt)}</span>

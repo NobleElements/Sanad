@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pin, Clock, Edit2, Trash2, Tag, ChevronDown, ChevronUp } from 'lucide-react';
-import { timeAgo, parseUTCDate } from '../../utils/dateUtils';
+import { timeAgo, formatDateDDMMYYYY, formatTimeOfDay } from '../../utils/dateUtils';
 import { getKeepColorStyle } from '../../utils/thoughtUtils';
 import { linkify } from '../../utils/textUtils';
 import MoveCollectionMenu from './MoveCollectionMenu';
@@ -140,7 +140,7 @@ export default function CompactThoughtRow({
         {/* Timestamp */}
         <span
           className="text-[11px] text-slate-400 dark:text-slate-500 shrink-0 whitespace-nowrap hidden sm:inline"
-          title={parseUTCDate(thought.createdAt).toLocaleString()}
+          title={`${formatDateDDMMYYYY(thought.createdAt)}, ${formatTimeOfDay(thought.createdAt)}`}
         >
           {timeAgo(thought.createdAt)}
         </span>

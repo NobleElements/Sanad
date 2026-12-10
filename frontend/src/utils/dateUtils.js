@@ -1,9 +1,19 @@
 export function parseUTCDate(dateStr) {
   if (!dateStr) return new Date();
+  if (dateStr instanceof Date) return dateStr;
   if (!dateStr.endsWith('Z') && !dateStr.includes('+')) {
     return new Date(dateStr + 'Z');
   }
   return new Date(dateStr);
+}
+
+export function formatDateDDMMYYYY(dateInput) {
+  if (!dateInput) return '';
+  const date = dateInput instanceof Date ? dateInput : parseUTCDate(dateInput);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  return `${day}/${month}/${year}`;
 }
 
 export function timeAgo(dateStr) {
@@ -17,7 +27,7 @@ export function timeAgo(dateStr) {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
-  return date.toLocaleDateString();
+  return formatDateDDMMYYYY(date);
 }
 
 export function formatTime(minutes) {

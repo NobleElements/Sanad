@@ -20,7 +20,7 @@ import useThoughtsStore from '../store/useThoughtsStore';
 import useConfirmStore from '../store/useConfirmStore';
 import useUIStore from '../store/useUIStore';
 
-import { parseUTCDate, timeAgo, formatTimeOfDay } from '../utils/dateUtils';
+import { parseUTCDate } from '../utils/dateUtils';
 import usePageTitle from '../hooks/usePageTitle';
 import { getKeepColorStyle, KEEP_COLORS } from '../utils/thoughtUtils';
 import PromptModal from '../components/common/PromptModal';
@@ -639,7 +639,7 @@ export default function Thoughts() {
           </div>
         ) : (
           <div>
-            {/* 1. GRID VIEW (Google Keep Masonry) */}
+            {/* 1. GRID VIEW (Left-to-Right Card Grid) */}
             {viewMode === 'grid' && (
               <div className="space-y-8">
                 {/* Pinned Section */}
@@ -648,44 +648,13 @@ export default function Thoughts() {
                     <div className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-1">
                       Pinned ({pinnedThoughts.length})
                     </div>
-                    <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
+                    <div
+                      data-testid="pinned-thoughts-grid"
+                      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start"
+                    >
                       {pinnedThoughts.map((thought) => (
-                        <div key={thought.id} className="break-inside-avoid">
-                          <ThoughtCard
-                            thought={thought}
-                            collections={collections}
-                            isHighlighted={highlightedThoughtId === thought.id}
-                            isEditing={editingId === thought.id}
-                            editContent={editContent}
-                            setEditContent={setEditContent}
-                            isSaving={isSaving}
-                            isOffline={isOffline}
-                            onStartEdit={() => handleStartEdit(thought)}
-                            onCancelEdit={cancelEdit}
-                            onSaveEdit={() => saveEdit(thought.id)}
-                            onDelete={() => deleteThought(thought.id)}
-                            onTogglePin={handleTogglePin}
-                            onColorChange={handleColorChange}
-                            onMoveToCollection={handleMoveThought}
-                            onCreateNewCollection={() => setIsCreateColModalOpen(true)}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Others Section */}
-                <div>
-                  {pinnedThoughts.length > 0 && otherThoughts.length > 0 && (
-                    <div className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-1">
-                      Others
-                    </div>
-                  )}
-                  <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
-                    {otherThoughts.map((thought) => (
-                      <div key={thought.id} className="break-inside-avoid">
                         <ThoughtCard
+                          key={thought.id}
                           thought={thought}
                           collections={collections}
                           isHighlighted={highlightedThoughtId === thought.id}
@@ -703,7 +672,42 @@ export default function Thoughts() {
                           onMoveToCollection={handleMoveThought}
                           onCreateNewCollection={() => setIsCreateColModalOpen(true)}
                         />
-                      </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Others Section */}
+                <div>
+                  {pinnedThoughts.length > 0 && otherThoughts.length > 0 && (
+                    <div className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-1">
+                      Others
+                    </div>
+                  )}
+                  <div
+                    data-testid="other-thoughts-grid"
+                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start"
+                  >
+                    {otherThoughts.map((thought) => (
+                      <ThoughtCard
+                        key={thought.id}
+                        thought={thought}
+                        collections={collections}
+                        isHighlighted={highlightedThoughtId === thought.id}
+                        isEditing={editingId === thought.id}
+                        editContent={editContent}
+                        setEditContent={setEditContent}
+                        isSaving={isSaving}
+                        isOffline={isOffline}
+                        onStartEdit={() => handleStartEdit(thought)}
+                        onCancelEdit={cancelEdit}
+                        onSaveEdit={() => saveEdit(thought.id)}
+                        onDelete={() => deleteThought(thought.id)}
+                        onTogglePin={handleTogglePin}
+                        onColorChange={handleColorChange}
+                        onMoveToCollection={handleMoveThought}
+                        onCreateNewCollection={() => setIsCreateColModalOpen(true)}
+                      />
                     ))}
                   </div>
                 </div>

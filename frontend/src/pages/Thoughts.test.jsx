@@ -226,4 +226,79 @@ describe('Thoughts Page Component', () => {
     fireEvent.click(screen.getByRole('button', { name: /See less/i }));
     expect(screen.getByRole('button', { name: /See more/i })).toBeInTheDocument();
   });
+
+  it('uses a left-to-right CSS grid layout in grid view instead of CSS multi-column layout', () => {
+    const pinnedThought = {
+      id: 'pinned-1',
+      content: 'Pinned first',
+      isPinned: true,
+      createdAt: new Date(2026, 11, 10, 12, 0).toISOString()
+    };
+    const t1 = {
+      id: 'other-1',
+      content: 'Card 1',
+      createdAt: new Date(2026, 11, 10, 11, 0).toISOString()
+    };
+    const t2 = {
+      id: 'other-2',
+      content: 'Card 2',
+      createdAt: new Date(2026, 11, 10, 10, 0).toISOString()
+    };
+    const t3 = {
+      id: 'other-3',
+      content: 'Card 3',
+      createdAt: new Date(2026, 11, 10, 9, 0).toISOString()
+    };
+
+    useThoughtsStore.setState({
+      thoughts: [pinnedThought, t1, t2, t3],
+      viewMode: 'grid',
+      isLoaded: true
+    });
+
+    render(
+      <MemoryRouter>
+        <Thoughts />
+      </MemoryRouter>
+    );
+
+    const pinnedGrid = screen.getByTestId('pinned-thoughts-grid');
+    const otherGrid = screen.getByTestId('other-thoughts-grid');
+
+    expect(pinnedGrid.className).toContain('grid');
+    expect(pinnedGrid.className).toContain('grid-cols-1');
+    expect(pinnedGrid.className).not.toContain('columns-');
+
+    expect(otherGrid.className).toContain('grid');
+    expect(otherGrid.className).toContain('grid-cols-1');
+    expect(otherGrid.className).not.toContain('columns-');
+
+    const renderedIds = Array.from(otherGrid.children).map((el) => el.id);
+    expect(renderedIds).toEqual(['thought-other-1', 'thought-other-2', 'thought-other-3']);
+  });
+
+  it('formats thought card dates as DD/MM/YYYY', () => {
+    const oldDate = new Date(2025, 2, 7, 12, 0, 0); // 07/03/2025
+    const oldThought = {
+      id: 'thought-old',
+      content: 'An older thought',
+      createdAt: oldDate.toISOString()
+    };
+
+    useThoughtsStore.setState({
+      thoughts: [oldThought],
+      viewMode: 'grid',
+      isLoaded: true
+    });
+
+    render(
+      <MemoryRouter>
+        <Thoughts />
+      </MemoryRouter>
+    );
+
+    const dateLabel = screen.getByText('07/03/2025');
+    expect(dateLabel).toBeInTheDocument();
+    expect(dateLabel.parentElement.getAttribute('title')).toMatch(/^07\/03\/2025,/);
+  });
 });
